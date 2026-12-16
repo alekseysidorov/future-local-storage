@@ -3,7 +3,7 @@
 
   inputs = {
     # Nix and flake composition.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     # Reusable Rust development tools and the rust-overlay capability.
@@ -131,7 +131,11 @@
               projectRootFile = "flake.nix";
 
               programs = {
-                nixfmt.enable = true;
+                nixfmt = {
+                  enable = true;
+                  # The Haskell nixfmt cannot be bootstrapped on riscv64.
+                  package = pkgs.nixfmt-rs;
+                };
                 rustfmt = {
                   enable = true;
                   package = rustToolchains.stable;
