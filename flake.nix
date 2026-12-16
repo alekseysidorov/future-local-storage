@@ -106,6 +106,9 @@
                 # on MSRV while regular project checks use current stable.
                 rustToolchains.msrv
                 pkgs.cargo-semver-checks
+                # Building rustdoc for the crate links dependency build
+                # scripts, which needs a C compiler in PATH.
+                pkgs.stdenv.cc
               ];
               text = ''
                 def main [...args: string] {
@@ -118,7 +121,11 @@
 
             publishCheck = pkgs.writeNushellApplication {
               name = "check-cargo-publish";
-              runtimeInputs = [ rustToolchains.stable ];
+              runtimeInputs = [
+                rustToolchains.stable
+                # cargo publish --dry-run verifies the package by building it.
+                pkgs.stdenv.cc
+              ];
               text = ''
                 def main [...args: string] {
                   ^cargo publish --dry-run --allow-dirty ...$args
