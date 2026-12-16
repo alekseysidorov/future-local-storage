@@ -56,11 +56,13 @@
             # current stable compiler for normal development and packaging.
             rustVersions = {
               msrv = "1.93.0";
+              semver = "1.93.0";
               stable = "1.98.0";
             };
 
             rustToolchains = {
               msrv = pkgs.rust-bin.stable.${rustVersions.msrv}.default;
+              semver = pkgs.rust-bin.stable.${rustVersions.semver}.default;
               stable = pkgs.rust-bin.stable.${rustVersions.stable}.default.override {
                 extensions = [
                   "clippy"
@@ -102,9 +104,10 @@
             semverCheck = pkgs.writeNushellApplication {
               name = "check-cargo-semver";
               runtimeInputs = [
-                # cargo-semver-checks requires rustc >= 1.93; keep this check
-                # on MSRV while regular project checks use current stable.
-                rustToolchains.msrv
+                # cargo-semver-checks 0.51 requires rustc >= 1.93; stay on the
+                # oldest toolchain that satisfies it so its rustdoc format
+                # stays within what the checker understands.
+                rustToolchains.semver
                 pkgs.cargo-semver-checks
                 # Building rustdoc for the crate links dependency build
                 # scripts, which needs a C compiler in PATH.
@@ -128,7 +131,7 @@
               ];
               text = ''
                 def main [...args: string] {
-                  ^cargo publish --dry-run --allow-dirty ...$args
+                  ^cargo publish --workspace --dry-run --allow-dirty ...$args
                 }
               '';
             };
